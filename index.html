@@ -304,7 +304,7 @@ class Field {
           ch === "T" ? T.TREE : ch === "B" ? T.BASE : T.EMPTY;
       }
     }
-    this.base = { c: 6, r: 12, alive: true };
+    this.base = { c: 7, r: 12, alive: true };
   }
   get(c, r) {
     if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return T.STEEL; // 边界视为钢墙
@@ -395,8 +395,8 @@ const Game = {
     this.shield = 0;
     this.freeze = 0;
 
-    // 玩家出生在基地下方
-    this.player = new Tank("player", 6 * TILE, 12 * TILE, "up");
+    // 玩家出生在左下角空地（基地在底部中央第 7 列）
+    this.player = new Tank("player", 2 * TILE, 12 * TILE, "up");
     this.player.speed = 2.4;
   },
 
@@ -474,8 +474,10 @@ const Game = {
     if (this.spawned >= this.totalEnemies) return;
     const active = this.enemies.length;
     if (active >= 4) return;
-    const cols = [0, 6, 12];
-    const c = cols[rnd(3)];
+    // 只在地图顶部空地处出生，避免卡进砖墙/钢墙
+    let cols = [0, 6, 12].filter(c => this.field.get(c, 0) === T.EMPTY);
+    if (!cols.length) cols = [0];
+    const c = cols[rnd(cols.length)];
     const e = new Tank("enemy", c * TILE, 0, "down");
     // 精英坦克（后期有概率）
     e.hp = (this.level >= 3 && rnd(100) < 30) ? 2 : 1;
@@ -559,7 +561,7 @@ const Game = {
   },
 
   respawnPlayer() {
-    this.player = new Tank("player", 6 * TILE, 12 * TILE, "up");
+    this.player = new Tank("player", 2 * TILE, 12 * TILE, "up");
     this.power = 0;
     this.shield = 90; // 重生短暂无敌
   },
